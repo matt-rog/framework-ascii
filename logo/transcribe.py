@@ -5,7 +5,7 @@ from PIL import Image, ImageStat
 
 # one hand-labeled cell per glyph shape, X is the framework gear logo
 SEEDS = {
-    (31, 79): "*",
+    (31, 79): "K",
     (31, 77): "X",
     (31, 76): "@",
     (31, 78): "&",
@@ -119,10 +119,15 @@ def main():
                 if is_orange(rgb, cx, cy):
                     marks.append({"line": k, "col": 2 * j})
 
-    lines = []
-    for k in range(ROWS):
-        lines.append(" ".join("".join(grid.get((k, j), " ") for j in range(COLS))).rstrip())
-    open(os.path.join(HERE, "logo.txt"), "w").write("\n".join(lines) + "\n")
+    def write(name, cells):
+        lines = []
+        for k in range(ROWS):
+            lines.append(" ".join("".join(cells.get((k, j), " ") for j in range(COLS))).rstrip())
+        open(os.path.join(HERE, name), "w").write("\n".join(lines) + "\n")
+
+    write("logo.txt", grid)
+    # background twinkles are . : + so dropping those leaves just the logo
+    write("logo_nostars.txt", {c: ch for c, ch in grid.items() if ch not in ".:+"})
     with open(os.path.join(HERE, "orange.json"), "w") as f:
         json.dump(marks, f, indent=1)
         f.write("\n")
